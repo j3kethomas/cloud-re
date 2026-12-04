@@ -1542,6 +1542,10 @@ function answer(question) {
   };
 }
 
+// Paste your active n8n Chat Trigger Production URL here (e.g. "https://<your-n8n-host>/webhook/46e2f2a2-f84d-4d2e-98ac-da0a2410b91e/chat")
+const N8N_CHAT_URL = "";
+const chatSessionId = (window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+
 function addMessage(text, links = [], fromUser = false) {
   const bubble = document.createElement("div");
   bubble.className = fromUser ? "chat-message chat-message-user" : "chat-message";
@@ -1564,14 +1568,42 @@ function addMessage(text, links = [], fromUser = false) {
   }
 
   messages.append(bubble);
+  return bubble;
 }
 
-function ask(question) {
+async function ask(question) {
   const trimmed = question.trim();
   if (!trimmed) return;
-  const reply = answer(trimmed);
   addMessage(trimmed, [], true);
-  addMessage(reply.text, reply.links);
+
+  if (!N8N_CHAT_URL) {
+    const reply = answer(trimmed);
+    addMessage(reply.text, reply.links);
+    scroll.scrollTop = scroll.scrollHeight;
+    return;
+  }
+
+  const pending = addMessage("Thinking…");
+  scroll.scrollTop = scroll.scrollHeight;
+
+  try {
+    const response = await fetch(N8N_CHAT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "sendMessage",
+        sessionId: chatSessionId,
+        chatInput: trimmed
+      })
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const text = data.output ?? data.text ?? data.response ?? JSON.stringify(data);
+    pending.querySelector("p").textContent = text;
+  } catch (error) {
+    const fallback = answer(trimmed);
+    pending.querySelector("p").textContent = fallback.text;
+  }
   scroll.scrollTop = scroll.scrollHeight;
 }
 
