@@ -1543,7 +1543,7 @@ function answer(question) {
 }
 
 // Paste your active n8n Chat Trigger Production URL here (e.g. "https://<your-n8n-host>/webhook/46e2f2a2-f84d-4d2e-98ac-da0a2410b91e/chat")
-const N8N_CHAT_URL = "";
+const N8N_CHAT_URL = "https://cloud-re.app.n8n.cloud/webhook/46e2f2a2-f84d-4d2e-98ac-da0a2410b91e/chat";
 const chatSessionId = (window.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
 function addMessage(text, links = [], fromUser = false) {
